@@ -8,6 +8,7 @@ import sqlite3
 import subprocess
 import sys
 from dataclasses import dataclass
+from typing import Callable
 
 import httpx
 
@@ -248,11 +249,19 @@ def pending_items(conn: sqlite3.Connection, model: str, limit: int | None = None
 
 
 def curate_pending(conn: sqlite3.Connection, client: httpx.Client, settings: CuratorSettings,
-                   limit: int | None = None) -> tuple[int, int, float]:
-    """Kuratiert alle noch offenen Einträge. Gibt (erfolgreich, fehlgeschlagen, Kosten) zurück."""
+                   limit: int | None = None,
+                   progress: Callable[[int, int, str], None] | None = None) -> tuple[int, int, float]:
+    """Kuratiert alle noch offenen Einträge. Gibt (erfolgreich, fehlgeschlagen, Kosten) zurück.
+
+    `progress(nummer, gesamt, titel)` wird vor jedem Eintrag aufgerufen.
+    """
     ok = failed = 0
     cost = 0.0
-    for item_id in pending_items(conn, settings.model, limit):
+    todo = pending_items(conn, settings.model, limit)
+    for number, item_id in enumerate(todo, start=1):
+        if progress:
+            title = conn.execute("SELECT title FROM items WHERE id = ?", (item_id,)).fetchone()[0]
+            progress(number, len(todo), title)
         try:
             c = curate_item(conn, client, item_id, settings.model, settings.reasoning_effort)
             ok += 1

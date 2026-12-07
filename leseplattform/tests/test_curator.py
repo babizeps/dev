@@ -121,3 +121,16 @@ def test_missing_key_is_reported(monkeypatch):
 def test_settings_file_loads():
     s = load_curator_settings()
     assert s.model and s.model in s.compare_models
+
+
+def test_curate_pending_reports_progress(conn):
+    sync_sources(conn, [SRC])
+    for i in range(2):
+        save_entry(conn, SRC, "feed", entry(guid=f"p{i}", url=f"https://swp.test/q/{i}",
+                                            title=f"Fortschrittstitel mit genug Länge {i}",
+                                            abstract="x" * 700))
+    seen = []
+    settings = CuratorSettings(model="test/model", reasoning_effort=None)
+    with make_client(httpx.MockTransport(openrouter_handler(GOOD, []))) as client:
+        curator.curate_pending(conn, client, settings, progress=lambda n, t, title: seen.append((n, t)))
+    assert seen == [(1, 2), (2, 2)]

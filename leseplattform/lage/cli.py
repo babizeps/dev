@@ -108,8 +108,11 @@ def _cmd_launchd(args) -> int:
 def _cmd_curate(conn, args) -> int:
     settings = load_curator_settings()
     curator.api_key()  # früh und verständlich scheitern
+    def progress(number: int, total: int, title: str) -> None:
+        print(f"[{number:>4}/{total}] {title[:70]}", flush=True)
+
     with make_client() as client:
-        ok, failed, cost = curator.curate_pending(conn, client, settings, args.limit)
+        ok, failed, cost = curator.curate_pending(conn, client, settings, args.limit, progress)
     print(f"{ok} kuratiert, {failed} fehlgeschlagen, Kosten {cost:.4f} $ (Modell {settings.model})")
     return 1 if failed else 0
 
