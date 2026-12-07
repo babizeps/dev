@@ -8,8 +8,8 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import db, fetch
-from .config import DEFAULT_DB, DEFAULT_SOURCES, load_config
+from . import compare, curator, db, fetch
+from .config import DEFAULT_DB, DEFAULT_SOURCES, ROOT, load_config, load_curator_settings
 from .http import make_client
 
 STALE_DAYS = 120  # jüngster Eintrag älter als das → Feed wirkt verwaist
@@ -30,6 +30,13 @@ def main(argv: list[str] | None = None) -> int:
     p_latest = sub.add_parser("latest", help="Neueste Einträge anzeigen")
     p_latest.add_argument("-n", type=int, default=20)
 
+    p_curate = sub.add_parser("curate", help="Offene Einträge vom Kurator bewerten lassen")
+    p_curate.add_argument("--limit", type=int, help="Höchstens so viele Einträge")
+
+    p_compare = sub.add_parser("compare", help="Kurator-Modelle an echten Texten vergleichen")
+    p_compare.add_argument("--per-source", type=int, default=1)
+    p_compare.add_argument("--out", type=Path, default=ROOT / "berichte" / "modellvergleich.md")
+
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     conn = db.connect(args.db)
@@ -40,7 +47,34 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_status(conn)
     if args.command == "latest":
         return _cmd_latest(conn, args.n)
+    if args.command == "curate":
+        return _cmd_curate(conn, args)
+    if args.command == "compare":
+        return _cmd_compare(conn, args)
     return 1
+
+
+def _cmd_curate(conn, args) -> int:
+    settings = load_curator_settings()
+    curator.api_key()  # früh und verständlich scheitern
+    with make_client() as client:
+        ok, failed, cost = curator.curate_pending(conn, client, settings, args.limit)
+    print(f"{ok} kuratiert, {failed} fehlgeschlagen, Kosten {cost:.4f} $ (Modell {settings.model})")
+    return 1 if failed else 0
+
+
+def _cmd_compare(conn, args) -> int:
+    settings = load_curator_settings()
+    curator.api_key()
+    item_ids = compare.sample_items(conn, args.per_source)
+    print(f"Vergleiche {len(settings.compare_models)} Modelle an {len(item_ids)} Texten …")
+    with make_client() as client:
+        stats = compare.run(conn, client, settings.compare_models, item_ids, settings.reasoning_effort)
+    compare.write_report(conn, stats, item_ids, args.out)
+    for model, s in stats.items():
+        print(f"{model:40s} {s.ok} ok, {s.failed} Fehler, {s.cost:.4f} $")
+    print(f"Bericht: {args.out}")
+    return 0
 
 
 def _cmd_fetch(conn, args) -> int:

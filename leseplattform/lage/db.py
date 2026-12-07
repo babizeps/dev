@@ -58,6 +58,29 @@ MIGRATIONS: list[str] = [
         error       TEXT
     );
     """,
+    # 2 – Kurator
+    """
+    ALTER TABLE items ADD COLUMN body TEXT;              -- ausgelesener Haupttext (gekürzt)
+    ALTER TABLE items ADD COLUMN body_fetched_at TEXT;   -- auch bei Fehlschlag gesetzt
+
+    CREATE TABLE curation (
+        item_id        INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+        model          TEXT NOT NULL,
+        prompt_version INTEGER NOT NULL,
+        note           TEXT NOT NULL,        -- Kurator-Notiz, deutsch
+        quality        INTEGER NOT NULL,     -- 1–10
+        text_type      TEXT NOT NULL,
+        fields         TEXT NOT NULL,        -- JSON-Liste der vier Themenfelder
+        tags           TEXT NOT NULL,        -- JSON-Liste freier Tags
+        include        INTEGER NOT NULL,     -- gehört in den Feed?
+        reason         TEXT,
+        input_tokens   INTEGER,
+        output_tokens  INTEGER,
+        cost           REAL,                 -- US-Dollar laut OpenRouter
+        created_at     TEXT NOT NULL,
+        PRIMARY KEY (item_id, model, prompt_version)
+    );
+    """,
 ]
 
 

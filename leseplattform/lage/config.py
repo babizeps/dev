@@ -10,6 +10,7 @@ from .models import Channel, Source
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SOURCES = ROOT / "config" / "sources.yaml"
 DEFAULT_DB = ROOT / "data" / "lage.db"
+DEFAULT_SETTINGS = ROOT / "config" / "settings.yaml"
 
 KNOWN_KINDS = {"feed", "crossref"}
 
@@ -41,3 +42,21 @@ def load_config(path: Path = DEFAULT_SOURCES) -> Config:
             channels.append(Channel(kind=kind, url=c.get("url"), issn=c.get("issn"), label=c.get("label")))
         sources.append(Source(id=sid, name=s["name"], lang=s.get("lang"), channels=channels))
     return Config(sources=sources, archive_days=int(raw.get("archive_days", 365)))
+
+
+@dataclass
+class CuratorSettings:
+    model: str
+    reasoning_effort: str | None = "low"
+    compare_models: list[str] | None = None
+
+
+def load_curator_settings(path: Path = DEFAULT_SETTINGS) -> CuratorSettings:
+    raw = (yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}).get("curator", {})
+    if not raw.get("model"):
+        raise ValueError("settings.yaml: curator.model fehlt")
+    return CuratorSettings(
+        model=raw["model"],
+        reasoning_effort=raw.get("reasoning_effort"),
+        compare_models=raw.get("compare_models") or [raw["model"]],
+    )

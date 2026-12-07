@@ -4,8 +4,8 @@ Persönlicher Feed für hochwertige Publikationen zu Sicherheit, Militär, Strat
 und gesellschaftlichem Wandel. Konzept: [`KONZEPT.md`](KONZEPT.md), Quellen:
 [`QUELLEN.md`](QUELLEN.md).
 
-**Stand: Phase 1 (Fundament).** Publikationen werden abgerufen und in einer
-lokalen Datenbank gespeichert. Kurator und Feed folgen in Phase 2 und 3.
+**Stand: Phase 2 (Kurator).** Publikationen werden abgerufen, lokal gespeichert
+und von einem Open-Source-Modell über OpenRouter bewertet. Der Feed folgt in Phase 3.
 
 ## Einrichtung auf dem Mac
 
@@ -26,6 +26,20 @@ source .venv/bin/activate
 
 ```bash
 pip install -e ".[dev]"
+```
+
+### OpenRouter-Key
+
+Der Kurator braucht einen API-Key von [openrouter.ai](https://openrouter.ai)
+(dort unter „Keys“ anlegen, Kostendeckel im Konto setzen). Einmalig in die
+Shell-Konfiguration eintragen – Key nur hier, nie ins Git:
+
+```bash
+echo 'export OPENROUTER_API_KEY="sk-or-…"' >> ~/.zshrc
+```
+
+```bash
+source ~/.zshrc
 ```
 
 ## Benutzung
@@ -55,8 +69,26 @@ Nur eine Quelle abrufen, oder weiter zurück:
 lage fetch --source sirius --since 2024-01-01
 ```
 
+Neue Einträge vom Kurator bewerten lassen (Notiz, Qualität, Tags, Feed-Urteil):
+
+```bash
+lage curate
+```
+
+Modelle vergleichen (Modelle in `config/settings.yaml`, Bericht in
+`berichte/modellvergleich.md`):
+
+```bash
+lage compare
+```
+
 Die Daten liegen in `data/lage.db` (nicht im Git). Sicherung = den Ordner `data/`
 kopieren.
+
+## Kurator-Modell wechseln
+
+In [`config/settings.yaml`](config/settings.yaml) `curator.model` ändern. Jedes
+Modell bewertet unabhängig; alte Bewertungen bleiben erhalten.
 
 ## Quellen ändern
 
@@ -78,4 +110,7 @@ pytest
 | `lage/store.py` | Speichern und Duplikaterkennung |
 | `lage/fetch.py` | Abruf aller Quellen mit Protokoll |
 | `lage/db.py` | SQLite-Schema mit Migrationen |
-| `lage/cli.py` | Befehle `fetch`, `status`, `latest` |
+| `lage/extract.py` | Haupttext einer Artikelseite auslesen |
+| `lage/curator.py` | Kurator: Prompt, OpenRouter-Aufruf, Speicherung |
+| `lage/compare.py` | Modellvergleich mit Bericht |
+| `lage/cli.py` | Befehle `fetch`, `status`, `latest`, `curate`, `compare` |
