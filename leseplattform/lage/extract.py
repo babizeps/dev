@@ -31,5 +31,5 @@ def main_text(html: str) -> str | None:
 
 def _paragraph_text(node) -> str:
     parts = [p.get_text(" ", strip=True) for p in node.find_all(["p", "li", "h2", "h3"])]
-    parts = [_WS.sub(" ", p) for p in parts if len(p) > 40]
+    parts = [_WS.sub(" ", p.replace("­", "")) for p in parts if len(p) > 40]
     return "\n".join(parts)
