@@ -1,85 +1,114 @@
-# Leseplattform – MVP-Konzept
+# Leseplattform – Konzept
 
 Persönliche, lokal laufende Leseplattform für hochwertige Publikationen zu
-Sicherheit, Nachrichtendiensten, Militär, Technologie, Politik, Strategie und
-gesellschaftlichem Wandel. Ein Nutzer, läuft auf dem eigenen Mac.
+Sicherheit und Nachrichtendiensten, Militär und Technologie, Politik und
+Strategie sowie gesellschaftlichem Wandel. Ein Nutzer, läuft auf dem eigenen Mac.
 
 ## Leitidee
 
-Ein endloser, persönlicher Feed wie bei sozialen Medien, aber ausschließlich mit
-hochwertigen Fachpublikationen. Keine Ordner, keine Inbox, kein manuelles
+Ein persönlicher Feed wie bei sozialen Medien, aber ausschließlich mit
+hochwertigen Fachpublikationen und im Stil einer Zeitung. Kein manuelles
 Sortieren: Was oben steht, ergibt sich organisch aus dem Leseverhalten. Ein
 KI-Kurator sichert die Qualität. Die Quellenliste ist nur der Startpunkt und
-entwickelt sich selbständig weiter.
+entwickelt sich mit der Zeit selbständig weiter.
+
+**Was das MVP beweisen soll:** Liest du über diesen Feed lieber und besser als
+über die einzelnen Webseiten – und wird er mit der Zeit spürbar persönlicher?
 
 ## Entscheidungen
 
 | Thema | Entscheidung |
 |---|---|
-| Kurator | Open-Source-Modell über OpenRouter (Cloud, per API-Key, Modell austauschbar) |
-| Archivtiefe beim Start | 1 Jahr |
-| Geräte | Desktop-Browser plus Handy im heimischen WLAN |
+| Kurator | Open-Source-Modell über OpenRouter (Cloud, API-Key, Modell austauschbar) |
+| Archivtiefe | 1 Jahr, soweit eine Quelle es hergibt |
+| Geräte | Mac-Browser plus Handy im heimischen WLAN |
 | ★-Quellen | Kein Sonderschutz – allein das Verhalten entscheidet |
-| Betriebssystem | macOS (Hintergrundabruf über launchd) |
-| Datenhaltung | Lokal (SQLite); nur Publikationstexte gehen an den Kurator |
+| System | macOS (Zeitsteuerung über launchd) |
+| Design | Zeitung: reines Weiß, schwarze Serifenschrift, Rubriken, Linien statt Kästen |
+| Daten | Lokal; nur öffentliche Publikationstexte gehen an den Kurator |
 
-## MVP-Features
+## MVP-Umfang
 
-### 1. Quellen-Adapter
-- Ein Adapter pro Quelle: RSS, API (Crossref, OpenAlex, DSpace/OAI-PMH) oder
-  HTML-Scraping.
-- Erfasst Titel, Autoren, Datum, Typ, Abstract, Link, PDF-Link.
-- Duplikaterkennung über URL, DOI und Titel.
-- Status pro Quelle (letzter Abruf, Fehler), damit kaputte Scraper auffallen.
+| Feature | MVP | Anmerkung |
+|---|---|---|
+| Quellen-Adapter | ✅ | ca. 8–11 gut zugängliche Quellen (siehe `QUELLEN.md`) |
+| Kurator: Notiz, Qualitätsfilter, Tags | ✅ | Kern des Mehrwerts |
+| Feed (Handy, WLAN) | ✅ | Zeitungsstil |
+| Erfassung des Leseverhaltens | ✅ | ab dem ersten Tag der Nutzung |
+| Ranking nach Interessenprofil | ✅ | zunächst einfach |
+| Entdeckungsanteil ~15 % | ✅ | gegen die Filterblase |
+| Quellen-Gewicht aus Verhalten | ✅ | ignorierte Quellen sinken automatisch |
+| Profilseite | ⚠️ minimal | stärkste Themen und Quellen, ohne Eingreifen |
+| Archiv | ⚠️ teilweise | nur wo einfach (SWP, Crossref) |
+| Bezüge zwischen Texten, „Heute wichtig“ | ❌ später | |
+| Quellen entdecken / pausieren | ❌ später | braucht ein stabiles Profil |
+| Notizen, Zotero, E-Mail-Digest, Zugriff unterwegs | ❌ später | |
 
-### 2. Der Kurator (KI)
-Liest jede neue Publikation, bevor sie im Feed erscheint, und erzeugt:
-- **Kurator-Notiz** (deutsch, 2–3 Sätze): Inhalt, These, Relevanz.
-- **Qualitätseinschätzung**: Substanz, Originalität, Quellenlage. Filtert
-  Veranstaltungsberichte, Pressemitteilungen, Jahresberichte aus.
-- **Bezüge** zu anderen Texten („widerspricht …“, „historischer Kontext zu …“).
-- **Frei entstehende Themen-Tags**; die vier Felder dienen nur als Startwert.
-- **„Heute wichtig“**: tägliche Auswahl der 1–3 stärksten Beiträge.
+## Roadmap
 
-### 3. Der Feed
-- Karten (Quelle, Titel, Kurator-Notiz, Lesezeit), endlos scrollbar,
-  fürs Handy optimiert.
-- Ranking = Kurator-Qualität × Interessenprofil × Aktualität.
-- ca. 15 % Entdeckungsanteil gegen die Filterblase.
-- Archivbeiträge werden gezielt eingestreut, wenn sie zu Aktuellem passen.
-- Der Feed darf enden („Du bist auf dem neuesten Stand“).
+### MVP
+- **Phase 0 – Quellenprüfung** ✅ – Ergebnis in `QUELLEN.md`.
+- **Phase 1 – Fundament** – Datenbank, Duplikaterkennung, Feed- und
+  Crossref-Adapter für 7 Quellen, Abruf per Befehl.
+- **Phase 2 – Kurator** – OpenRouter-Anbindung, Notiz/Qualität/Tags,
+  Modellvergleich an echten Texten. *Braucht: OpenRouter-API-Key.*
+- **Phase 3 – Feed** ⭐ erste benutzbare Version – Zeitungsfeed, WLAN-Zugriff,
+  Signal-Erfassung, launchd. *Braucht: Einrichtung auf dem Mac.*
+- **Phase 4 – Mehr Quellen** – HTML-Adapter (CISS, BAKS, Hybrid CoE, ICCT),
+  Archiv wo einfach, Quellenstatus.
+- **Phase 5 – Lernen** – Interessenprofil, Ranking, Entdeckungsanteil,
+  Quellen-Gewichte, minimale Profilseite. **→ MVP fertig.**
 
-### 4. Organisches Lernen aus Verhalten
-- Implizite Signale: Verweildauer, Aufklappen der Notiz, Öffnen von Original
-  oder PDF, Rückkehr zu einem Beitrag.
-- Optional ein ♥ („mehr davon“) – nie Pflicht.
-- Interessenprofil aus lokal berechneten Embeddings, gewichtet nach Signalen,
-  verschiebt sich laufend.
+### Nach dem MVP
+- **Phase 6 – Lebendige Quellenliste** – Entdecken über Zitationen, Autoren,
+  OpenAlex; Probezeit; Pausieren; Begründungen.
+- **Phase 7 – Restliche Quellen und tieferes Archiv** – PRIF, ZMSBw, CSS, JIPSS,
+  Studies in Intelligence.
+- **Phase 8 – Kurator ausbauen** – Bezüge, „Heute wichtig“, „Passend dazu …“.
 
-### 5. Lebendige Quellenliste
-- **Entdecken**: Kandidaten aus Zitationen gern gelesener Texte, Autoren, denen
-  gefolgt wird, und OpenAlex/Crossref.
-- **Probezeit**: Neue Quellen laufen nur im Entdeckungsanteil, markiert;
-  Qualitätsprüfung durch den Kurator; feste Aufnahme nur bei echter Nutzung.
-- **Abbau**: Dauerhaft ignorierte Quellen verlieren schrittweise Gewicht und
-  werden pausiert (nicht gelöscht – reversibel).
-- Automatische Aufnahme nur bei maschinenlesbarem Zugang (RSS, OpenAlex,
-  Crossref); sonst Hinweis „braucht eigenen Adapter“.
+## Design
 
-### 6. Profilseite
-- „Was der Feed über dich gelernt hat“: stärkste Themen und Quellen.
-- Quellenstatus (aktiv / auf Probe / pausiert) mit Begründung.
-- Eingreifen möglich, nie nötig.
+Zeitung, fürs Handy zuerst (Entwurf A auf der Design-Leinwand):
+- Zeitungskopf „Die Lage“ mit Doppellinie und Datumszeile
+- Rubrik über jedem Beitrag, Serifen-Schlagzeile, Quelle · Typ · Datum · Lesezeit
+- Kurator-Notiz im Blocksatz
+- Aufmacher („Heute wichtig“) größer, Entdeckungsbeitrag im umrandeten Kasten
+- Unten nur zwei Bereiche: Feed und Profil
+- Keine Zähler, keine Like-Zahlen; der Feed darf enden
 
-## Nicht im MVP
-Kommentare und Notizen, Zotero-Export, E-Mail-Digest, Zugriff von unterwegs,
-mehrere Nutzer.
+## Architektur
 
-## Technik (Vorschlag)
-- Python, SQLite, FastAPI + HTMX als lokale Weboberfläche (im WLAN erreichbar)
-- `httpx`, `feedparser`, `BeautifulSoup` für Adapter
-- OpenRouter-API für den Kurator, lokale Embeddings fürs Profil
-- launchd für den zeitgesteuerten Abruf
+Eine Python-Anwendung, zwei Prozesse, eine SQLite-Datei.
+
+```
+launchd (periodisch) ─▶ PIPELINE: Abruf → Normalisieren/Duplikate → Kurator (OpenRouter)
+                                   → Embeddings (lokal) → Profil/Ranking
+                                          │
+                                          ▼
+                                   SQLite-Datenbank
+                                          ▲
+launchd (dauerhaft)  ─▶ WEB-SERVER: Feed · Leseansicht · Profil · Signal-Empfang
+                                          │ WLAN
+                                Mac-Browser · Handy-Browser
+```
+
+| Baustein | Aufgabe |
+|---|---|
+| Adapter | Einheitliche Einträge aus RSS/Atom, APIs (Crossref, OpenAlex), HTML |
+| Normalisierung | Datum, Sprache, Duplikate (DOI, bereinigte URL, Titel) |
+| Kurator | Notiz, Qualitätswert 1–10, Textart, Tags, Feed-Urteil; Ergebnis gespeichert |
+| Embeddings | Lokales mehrsprachiges Modell; Ähnlichkeit Text ↔ Text ↔ Profil |
+| Signale | Gesehen (Verweildauer), aufgeklappt, Original geöffnet, ♥, Rückkehr |
+| Profil | Gewichtete Embeddings gelesener Texte, ältere Signale verblassen |
+| Ranking | Qualität × Profilnähe × Quellen-Gewicht × Frische, plus ~15 % Entdeckung |
+| Web | FastAPI, serverseitige HTML-Vorlagen, HTMX, wenig JavaScript; Zugangscode |
+
+**Datenmodell:** `sources`, `items`, `curation`, `embeddings`, `events`,
+`profile`, `fetch_log`.
+
+**Grundsätze:** Kurator (objektive Qualität, einmalig) und Ranking (persönliche
+Relevanz, laufend) sind getrennt. Dein Verhalten und dein Profil verlassen den
+Mac nie. Sicherung = Ordner `data/` kopieren.
 
 ## Startquellen
 
@@ -104,8 +133,3 @@ International
 14. ★ Journal of Strategic Security, USF – https://digitalcommons.usf.edu/jss/
 15. ★ Studies in Intelligence, CIA – https://cia.gov/resources/csi
 16. The Defence Horizon Journal – https://tdhj.org/
-
-## Nächste Schritte
-1. Technische Prüfung aller 16 Quellen (RSS / API / Scraping, Metadatenqualität).
-2. Durchgehender Prototyp mit 3–4 Quellen + Kurator + Feed.
-3. Restliche Adapter, Lernen aus Verhalten, Quellen-Entdeckung.

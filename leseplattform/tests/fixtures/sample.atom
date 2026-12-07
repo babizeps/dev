@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Beispiel-Atom</title>
+  <entry>
+    <title>Strategic Foresight for European Defence Planning</title>
+    <link href="https://example.net/en/publications/foresight/"/>
+    <id>https://example.net/en/publications/foresight</id>
+    <updated>2026-12-01T08:00:00+01:00</updated>
+    <author><name>Metis Team</name></author>
+    <content type="html">&lt;p&gt;Ein längerer Inhalt, der als Abstract dienen soll.&lt;/p&gt;</content>
+  </entry>
+</feed>

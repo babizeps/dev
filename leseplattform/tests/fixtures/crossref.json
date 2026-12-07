@@ -1,0 +1,9 @@
+{"status":"ok","message":{"next-cursor":"abc","items":[
+ {"DOI":"10.1515/SIRIUS-2026-4001","URL":"https://doi.org/10.1515/sirius-2026-4001","type":"journal-article",
+  "title":["Brauchen Demokratien geheime Nachrichtendienste?"],"subtitle":["Eine wissenssoziologische Perspektive"],
+  "author":[{"given":"Erika","family":"Beispiel"},{"name":"Redaktion SIRIUS"}],
+  "published":{"date-parts":[[2026,11,30]]},
+  "abstract":"<jats:title>Abstract</jats:title><jats:p>Der Beitrag fragt nach der Legitimation.</jats:p>",
+  "link":[{"URL":"https://example.org/sirius.pdf","content-type":"application/pdf"}]},
+ {"DOI":"10.1515/sirius-2026-4","type":"journal-issue","title":["Heft 4"],"published":{"date-parts":[[2026,11]]}}
+]}}

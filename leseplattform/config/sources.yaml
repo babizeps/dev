@@ -1,0 +1,59 @@
+# Quellenliste. Eine Quelle kann mehrere Kanäle haben.
+# Kanal-Arten: "feed" (RSS/Atom, Feld url) und "crossref" (Feld issn).
+# Details zu jeder Quelle: QUELLEN.md
+
+archive_days: 365   # ältere Einträge werden beim Abruf übersprungen
+
+sources:
+  - id: swp
+    name: SWP Berlin
+    lang: de
+    channels:
+      - kind: feed
+        url: https://www.swp-berlin.org/rss.xml
+
+  - id: gids
+    name: GIDS Hamburg
+    lang: de
+    channels:
+      - kind: feed
+        url: https://gids-hamburg.de/category/publikationen/feed/
+
+  - id: sirius
+    name: SIRIUS – Zeitschrift für Strategische Analysen
+    lang: de
+    channels:
+      - kind: crossref
+        issn: 2510-2648
+
+  - id: metis
+    name: Metis Institut
+    lang: en
+    channels:
+      - kind: feed
+        url: https://metis.unibw.de/en/feed.atom
+
+  - id: rusi
+    name: RUSI
+    lang: en
+    channels:
+      - kind: feed
+        label: Publikationen
+        url: https://www.rusi.org/rss/latest-publications.xml
+      - kind: feed
+        label: Kommentare
+        url: https://www.rusi.org/rss/latest-commentary.xml
+
+  - id: jss
+    name: Journal of Strategic Security
+    lang: en
+    channels:
+      - kind: feed
+        url: https://digitalcommons.usf.edu/jss/recent.rss
+
+  - id: tdhj
+    name: The Defence Horizon Journal
+    lang: en
+    channels:
+      - kind: feed
+        url: https://tdhj.org/feed/
