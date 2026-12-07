@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="masthead">
+  <h1><a href="/">Die Lage</a></h1>
+  <div class="rule-double"></div>
+  <div class="dateline"><span>{{ today }}</span><span>Dein Feed</span></div>
+</header>
+<main id="feed" class="feed">
+{% if cards %}
+  {% include "_cards.html" %}
+{% else %}
+  <p class="empty">Noch keine kuratierten Texte. Im Terminal <code>lage update</code> ausführen.</p>
+{% endif %}
+</main>
+{% endblock %}

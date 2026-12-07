@@ -2,7 +2,7 @@
 
 curator:
   # Modell auf OpenRouter (austauschbar). Auswahl siehe berichte/modellvergleich.md
-  model: qwen/qwen4-35b-a3b
+  model: deepseek/deepseek-v4.1-flash
   # Denkaufwand für Modelle, die das unterstützen: low | medium | high
   reasoning_effort: low
   # Modelle für "lage compare"
@@ -10,3 +10,9 @@ curator:
     - qwen/qwen4-35b-a3b
     - deepseek/deepseek-v4.1-flash
     - z-ai/glm-5.3
+
+web:
+  port: 8420
+  # Zugangscode für andere Geräte im WLAN (z. B. das Handy). Ohne Code ist die
+  # Seite nur auf dem Mac selbst erreichbar. Beliebiges Wort, nicht dein Mac-Passwort.
+  access_code:

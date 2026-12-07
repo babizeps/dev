@@ -81,6 +81,19 @@ MIGRATIONS: list[str] = [
         PRIMARY KEY (item_id, model, prompt_version)
     );
     """,
+    # 3 – Leseverhalten
+    """
+    CREATE TABLE events (
+        id         INTEGER PRIMARY KEY,
+        item_id    INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+        kind       TEXT NOT NULL,     -- seen | open | original | heart | unheart
+        ms         INTEGER,           -- Verweildauer bei "seen"
+        context    TEXT,              -- feed | article
+        created_at TEXT NOT NULL
+    );
+    CREATE INDEX events_item ON events(item_id);
+    CREATE INDEX events_kind_time ON events(kind, created_at);
+    """,
 ]
 
 

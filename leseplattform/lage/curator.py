@@ -5,6 +5,8 @@ import json
 import logging
 import os
 import sqlite3
+import subprocess
+import sys
 from dataclasses import dataclass
 
 import httpx
@@ -93,11 +95,31 @@ class CuratorError(RuntimeError):
     pass
 
 
+KEYCHAIN_SERVICE = "lage-openrouter"
+
+
 def api_key() -> str:
-    key = os.environ.get("OPENROUTER_API_KEY")
+    """Key aus der Umgebung oder – auf dem Mac – aus dem Schlüsselbund."""
+    key = os.environ.get("OPENROUTER_API_KEY") or _keychain_key()
     if not key:
-        raise CuratorError("OPENROUTER_API_KEY ist nicht gesetzt (siehe README)")
+        raise CuratorError("Kein OpenRouter-Key: OPENROUTER_API_KEY setzen oder im "
+                           "Schlüsselbund hinterlegen (siehe README)")
     return key
+
+
+def _keychain_key() -> str | None:
+    if sys.platform != "darwin":
+        return None
+    try:
+        out = subprocess.run(
+            ["security", "find-generic-password", "-s", KEYCHAIN_SERVICE, "-w"],
+            capture_output=True, text=True, timeout=10,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if out.returncode != 0:
+        return None
+    return out.stdout.strip() or None
 
 
 def ensure_body(conn: sqlite3.Connection, client: httpx.Client, item: sqlite3.Row) -> str | None:

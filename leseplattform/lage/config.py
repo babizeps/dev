@@ -60,3 +60,15 @@ def load_curator_settings(path: Path = DEFAULT_SETTINGS) -> CuratorSettings:
         reasoning_effort=raw.get("reasoning_effort"),
         compare_models=raw.get("compare_models") or [raw["model"]],
     )
+
+
+@dataclass
+class WebSettings:
+    port: int = 8420
+    access_code: str | None = None
+
+
+def load_web_settings(path: Path = DEFAULT_SETTINGS) -> WebSettings:
+    raw = (yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}).get("web", {}) or {}
+    code = raw.get("access_code")
+    return WebSettings(port=int(raw.get("port", 8420)), access_code=str(code) if code else None)

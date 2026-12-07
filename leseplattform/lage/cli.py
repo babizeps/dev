@@ -37,10 +37,26 @@ def main(argv: list[str] | None = None) -> int:
     p_compare.add_argument("--per-source", type=int, default=1)
     p_compare.add_argument("--out", type=Path, default=ROOT / "berichte" / "modellvergleich.md")
 
+    p_update = sub.add_parser("update", help="Abrufen und kuratieren (für die Zeitsteuerung)")
+    p_update.add_argument("--limit", type=int, help="Höchstens so viele Einträge kuratieren")
+
+    p_serve = sub.add_parser("serve", help="Web-Oberfläche starten")
+    p_serve.add_argument("--port", type=int, help="Port (Standard aus settings.yaml)")
+
+    sub.add_parser("launchd", help="Startdateien für macOS (launchd) erzeugen")
+
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     conn = db.connect(args.db)
+    try:
+        return _dispatch(conn, args)
+    except curator.CuratorError as exc:
+        print(f"Fehler: {exc}", file=sys.stderr)
+        return 2
 
+
+def _dispatch(conn, args) -> int:
     if args.command == "fetch":
         return _cmd_fetch(conn, args)
     if args.command == "status":
@@ -51,7 +67,42 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_curate(conn, args)
     if args.command == "compare":
         return _cmd_compare(conn, args)
+    if args.command == "update":
+        return _cmd_update(conn, args)
+    if args.command == "serve":
+        return _cmd_serve(args)
+    if args.command == "launchd":
+        return _cmd_launchd(args)
     return 1
+
+
+def _cmd_update(conn, args) -> int:
+    fetch_code = _cmd_fetch(conn, argparse.Namespace(sources=args.sources, source=None, since=None))
+    curate_code = _cmd_curate(conn, args)
+    return fetch_code or curate_code
+
+
+def _cmd_serve(args) -> int:
+    import uvicorn
+
+    from .config import load_web_settings
+    from .web.app import create_app
+
+    web = load_web_settings()
+    port = args.port or web.port
+    host = "0.0.0.0" if web.access_code else "127.0.0.1"
+    print(f"Die Lage läuft auf http://localhost:{port}" + (" (auch im WLAN)" if web.access_code else ""))
+    uvicorn.run(create_app(args.db, web=web), host=host, port=port, log_level="warning")
+    return 0
+
+
+def _cmd_launchd(args) -> int:
+    from . import launchd
+
+    for path in launchd.write_agents(db_path=args.db):
+        print(f"geschrieben: {path}")
+    print(launchd.INSTRUCTIONS)
+    return 0
 
 
 def _cmd_curate(conn, args) -> int:

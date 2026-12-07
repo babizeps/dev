@@ -15,6 +15,11 @@ from ..normalize import clean_text, normalize_doi
 MAX_ABSTRACT = 4000
 _AUTHOR_SPLIT = re.compile(r"\s*(?:,|;|&|\band\b|\bund\b)\s*")
 _AUTHOR_JUNK = {"[object object]", "anonymous", "admin"}
+# WordPress-Standardzeilen und vorangestelltes "Abstract:"
+_BOILERPLATE = re.compile(
+    r"\s*(The post .{0,300}? appeared first on .{0,120}?|Der Beitrag .{0,300}? erschien zuerst auf .{0,120}?)\s*\.?\s*$",
+    re.S)
+_ABSTRACT_PREFIX = re.compile(r"^(abstract|zusammenfassung)\s*:\s*", re.I)
 
 
 def fetch(client: httpx.Client, channel: Channel, since: datetime) -> list[Entry]:
@@ -80,7 +85,8 @@ def _abstract(e) -> str | None:
     if not candidates:
         return None
     text = max(candidates, key=len)
-    return text[:MAX_ABSTRACT]
+    text = _ABSTRACT_PREFIX.sub("", _BOILERPLATE.sub("", text)).strip()
+    return text[:MAX_ABSTRACT] or None
 
 
 def _pdf(e) -> str | None:

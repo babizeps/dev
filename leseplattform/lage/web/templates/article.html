@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ card.title }} – Die Lage{% endblock %}
+{% block content %}
+<header class="minihead"><a href="/">← Die Lage</a></header>
+<main class="article" data-id="{{ card.id }}">
+  <p class="rubric">{{ card.rubric }}</p>
+  <h1>{{ card.title }}</h1>
+  <p class="meta">{{ card.source }} · {{ card.text_type }}{% if card.published_at %} · {{ card.published_at | shortdate }}{% endif %}</p>
+  {% if card.authors %}<p class="byline">Von {{ card.authors | join(", ") }}</p>{% endif %}
+
+  <section class="curator">
+    <h2>Kurator-Notiz</h2>
+    <p>{{ card.note }}</p>
+  </section>
+
+  {% if card.abstract %}
+  <section class="abstract">
+    <h2>Aus der Quelle</h2>
+    <p>{{ card.abstract | truncate(1200) }}</p>
+  </section>
+  {% endif %}
+
+  <div class="cta">
+    <a class="button" href="/weiter/{{ card.id }}" target="_blank" rel="noopener">Original lesen</a>
+    {% if card.pdf_url %}<a class="button secondary" href="/weiter/{{ card.id }}?ziel=pdf" target="_blank" rel="noopener">PDF öffnen</a>{% endif %}
+    <button class="heart big" type="button" data-id="{{ card.id }}" aria-pressed="{{ 'true' if card.hearted else 'false' }}" aria-label="Mehr davon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+      <span>Mehr davon</span>
+    </button>
+  </div>
+
+  {% if card.tags %}<p class="tags">{{ card.tags | join(" · ") }}</p>{% endif %}
+</main>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Profil – Die Lage{% endblock %}
+{% block content %}
+<header class="minihead"><a href="/">← Die Lage</a></header>
+<main class="profile">
+  <h1>Was der Feed über dich lernt</h1>
+  <p class="lede">Das persönliche Interessenprofil entsteht in einer späteren Ausbaustufe aus diesen Lesesignalen. Bis dahin ordnet der Feed nach Qualität und Aktualität.</p>
+
+  <section>
+    <h2>Deine Lektüre bisher</h2>
+    <dl class="figures">
+      <div><dt>Texte geöffnet</dt><dd>{{ stats.opened }}</dd></div>
+      <div><dt>Minuten im Feed</dt><dd>{{ stats.dwell_minutes }}</dd></div>
+      <div><dt>Lesesignale</dt><dd>{{ stats.events }}</dd></div>
+    </dl>
+  </section>
+
+  {% if stats.tags %}
+  <section>
+    <h2>Themen, bei denen du hängen bleibst</h2>
+    <p class="taglist">{% for tag, n in stats.tags %}<span>{{ tag }}</span>{% endfor %}</p>
+  </section>
+  {% endif %}
+
+  {% if stats.sources %}
+  <section>
+    <h2>Quellen, die du öffnest</h2>
+    <ol class="sources">{% for s in stats.sources %}<li>{{ s.name }} <span>{{ s.n }}</span></li>{% endfor %}</ol>
+  </section>
+  {% endif %}
+
+  <section>
+    <h2>Bestand</h2>
+    <p class="small">{{ total }} Texte gesammelt, {{ curated }} kuratiert, {{ in_feed }} im Feed. Kurator: {{ model }}.</p>
+  </section>
+</main>
+{% endblock %}

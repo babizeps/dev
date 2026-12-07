@@ -1,0 +1,20 @@
+{% for c in cards %}
+{% set lead = offset == 0 and loop.first %}
+<article class="card{% if lead %} lead{% endif %}" data-id="{{ c.id }}">
+  <p class="rubric">{{ c.rubric }}</p>
+  <h2><a href="/artikel/{{ c.id }}">{{ c.title }}</a></h2>
+  <p class="meta">{{ c.source }} · {{ c.text_type }} · {{ c.published_at | reldate }}{% if c.reading_minutes %} · {{ c.reading_minutes }} Min.{% endif %}</p>
+  <p class="note">{{ c.note }}</p>
+  <div class="actions">
+    <a class="more" href="/artikel/{{ c.id }}">Weiterlesen</a>
+    <button class="heart" type="button" data-id="{{ c.id }}" aria-pressed="{{ 'true' if c.hearted else 'false' }}" aria-label="Mehr davon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+    </button>
+  </div>
+</article>
+{% endfor %}
+{% if next_offset is not none %}
+<a class="load-more" href="/?offset={{ next_offset }}" data-next="{{ next_offset }}">Weitere Texte</a>
+{% elif cards %}
+<p class="the-end">Du bist auf dem neuesten Stand.</p>
+{% endif %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Zugang – Die Lage{% endblock %}
+{% block content %}
+<header class="masthead"><h1>Die Lage</h1><div class="rule-double"></div></header>
+<main class="login">
+  <form method="post" action="/login">
+    <label for="code">Zugangscode</label>
+    <input id="code" name="code" type="password" autocomplete="current-password" required autofocus>
+    {% if error %}<p class="error">Der Code stimmt nicht.</p>{% endif %}
+    <button class="button" type="submit">Öffnen</button>
+  </form>
+</main>
+{% endblock %}

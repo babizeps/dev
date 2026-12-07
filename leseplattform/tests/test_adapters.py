@@ -44,3 +44,12 @@ def test_crossref_to_entry():
     assert e.published_at == datetime(2026, 11, 30, tzinfo=timezone.utc)
     assert e.pdf_url == "https://example.org/sirius.pdf"
     assert crossref.to_entry(items[1]) is None  # Heft, kein Beitrag
+
+
+def test_rss_strips_wordpress_boilerplate_and_prefix():
+    rss = fixture_bytes("sample.rss").replace(
+        b"<![CDATA[<p>Kurzer <em>Teaser</em>.</p>]]>",
+        b"<![CDATA[<p>Abstract: Der eigentliche Inhalt. [&#8230;]</p><p>The post Abschreckung an der "
+        b"Ostflanke appeared first on The Defence Horizon Journal .</p>]]>")
+    (e,) = feed.parse(rss, SINCE)
+    assert e.abstract == "Der eigentliche Inhalt. […]"
